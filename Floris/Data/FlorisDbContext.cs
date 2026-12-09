@@ -65,6 +65,9 @@ namespace Floris.Data
             modelBuilder.Entity<User>()
                 .HasOne(u => u.Role).WithMany(r => r.Users)
                 .HasForeignKey(u => u.RoleId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Store).WithMany()
+                .HasForeignKey(u => u.StoreId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
             modelBuilder.Entity<Role>().HasIndex(r => r.Name).IsUnique();
 

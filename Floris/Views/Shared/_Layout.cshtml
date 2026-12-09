@@ -7,6 +7,7 @@
     <link rel="icon" href="~/favicon.ico" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
 <body>
     <header class="header">
@@ -23,8 +24,18 @@
                 </nav>
                 <div class="header-actions">
                     @await Component.InvokeAsync("SelectedStore")
-                    <button class="btn btn-outline" disabled title="Появится на следующих этапах">Войти</button>
-                    <button class="btn btn-primary" disabled title="Появится на следующих этапах">Корзина (0)</button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="user-chip" asp-controller="Account" asp-action="Profile" title="Профиль">👤 @User.Identity?.Name</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                            <button type="submit" class="btn btn-outline">Выйти</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline">Войти</a>
+                    }
+                    <button class="btn btn-primary" disabled title="Корзина появится на следующем этапе">Корзина (0)</button>
                 </div>
             </div>
         </div>

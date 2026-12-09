@@ -1,6 +1,7 @@
 using Floris.Data;
 using Floris.Services;
 using Floris.Settings;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 namespace Floris
@@ -22,6 +23,21 @@ namespace Floris
             builder.Services.Configure<ProjectInfoSettings>(
                 builder.Configuration.GetSection(ProjectInfoSettings.SectionName));
 
+            builder.Services
+                .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Account/Login";
+                    options.AccessDeniedPath = "/Account/AccessDenied";
+                    options.Cookie.Name = "floris_auth";
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SameSite = SameSiteMode.Lax;
+                    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+                    options.SlidingExpiration = true;
+                });
+
+            builder.Services.AddSingleton<IPasswordService, PasswordService>();
+            builder.Services.AddScoped<IAccountService, AccountService>();
             builder.Services.AddScoped<IStoreService, StoreService>();
             builder.Services.AddScoped<IStoreSelectionService, StoreSelectionService>();
             builder.Services.AddScoped<ICatalogService, CatalogService>();
@@ -41,6 +57,7 @@ namespace Floris
             app.UseStaticFiles();
 
             app.UseRouting();
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
@@ -59,8 +76,9 @@ namespace Floris
             try
             {
                 var db = scope.ServiceProvider.GetRequiredService<FlorisDbContext>();
+                var passwords = scope.ServiceProvider.GetRequiredService<IPasswordService>();
                 db.Database.Migrate();
-                DbSeeder.Seed(db);
+                DbSeeder.Seed(db, passwords);
             }
             catch (Exception ex)
             {

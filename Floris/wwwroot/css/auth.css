@@ -1,0 +1,94 @@
+/* Этап 2: формы входа и регистрации, блок пользователя в шапке */
+
+.header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.user-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #e8f5e9;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+    .user-chip:hover {
+        background: #c8e6c9;
+    }
+
+.auth-card {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 32px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.auth-title {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+
+    .form-control.input-validation-error {
+        border-color: #e53935;
+    }
+
+.field-error {
+    display: block;
+    margin-top: 4px;
+    color: #e53935;
+    font-size: 14px;
+}
+
+.auth-submit {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.auth-switch {
+    margin-top: 20px;
+    text-align: center;
+    color: #666;
+}
+
+    .auth-switch a {
+        color: var(--primary-color);
+    }
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}

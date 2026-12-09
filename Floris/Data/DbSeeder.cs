@@ -1,4 +1,5 @@
 using Floris.Models;
+using Floris.Services;
 
 namespace Floris.Data
 {
@@ -10,12 +11,14 @@ namespace Floris.Data
     {
         /// <summary>Выполняет все шаги заполнения базы.</summary>
         /// <param name="db">Контекст базы данных.</param>
-        public static void Seed(FlorisDbContext db)
+        /// <param name="passwords">Сервис хеширования паролей (для демо-пользователей).</param>
+        public static void Seed(FlorisDbContext db, IPasswordService passwords)
         {
             SeedRoles(db);
             SeedCitiesAndStores(db);
             SeedCategories(db);
             SeedProductsAndInventory(db);
+            SeedUsers(db, passwords);
         }
 
         /// <summary>Добавляет четыре роли системы.</summary>
@@ -176,6 +179,51 @@ namespace Floris.Data
             }
 
             db.SaveChanges();
+        }
+
+        /// <summary>
+        /// Добавляет демонстрационных пользователей по одному на каждую роль.
+        /// Пароли известны и нужны только для показа проекта: в реальной системе их нужно сменить.
+        /// </summary>
+        /// <param name="db">Контекст базы данных.</param>
+        /// <param name="passwords">Сервис хеширования паролей.</param>
+        private static void SeedUsers(FlorisDbContext db, IPasswordService passwords)
+        {
+            if (db.Users.Any()) return;
+
+            var roles = db.Roles.ToDictionary(r => r.Name);
+            var store = db.Stores.FirstOrDefault(s => s.Name == "Floris на Советской")
+                        ?? db.Stores.OrderBy(s => s.Id).FirstOrDefault();
+
+            db.Users.AddRange(
+                NewUser("admin@floris.ru", "Admin123!", "Администратор", "Floris", roles[RoleNames.Admin], null, passwords),
+                NewUser("florist@floris.ru", "Florist123!", "Флорист", "Floris", roles[RoleNames.Florist], store, passwords),
+                NewUser("courier@floris.ru", "Courier123!", "Курьер", "Floris", roles[RoleNames.Courier], store, passwords),
+                NewUser("client@floris.ru", "Client123!", "Анна", "Клиентова", roles[RoleNames.Client], null, passwords));
+            db.SaveChanges();
+        }
+
+        /// <summary>Создаёт пользователя с хешированным паролем.</summary>
+        /// <param name="email">Электронная почта (логин).</param>
+        /// <param name="password">Пароль в открытом виде (хешируется).</param>
+        /// <param name="firstName">Имя.</param>
+        /// <param name="lastName">Фамилия.</param>
+        /// <param name="role">Роль.</param>
+        /// <param name="store">Магазин сотрудника или null.</param>
+        /// <param name="passwords">Сервис хеширования паролей.</param>
+        /// <returns>Новый пользователь (ещё не сохранён в БД).</returns>
+        private static User NewUser(string email, string password, string firstName, string lastName,
+                                    Role role, Store? store, IPasswordService passwords)
+        {
+            return new User
+            {
+                Email = email,
+                PasswordHash = passwords.Hash(password),
+                FirstName = firstName,
+                LastName = lastName,
+                Role = role,
+                Store = store
+            };
         }
 
         /// <summary>Создаёт объект товара.</summary>

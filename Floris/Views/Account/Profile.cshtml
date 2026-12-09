@@ -1,0 +1,31 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Профиль</h2>
+
+        <table class="info-table">
+            <tr><th>Имя</th><td>@Model.FullName</td></tr>
+            <tr><th>Email</th><td>@Model.Email</td></tr>
+            <tr><th>Телефон</th><td>@(string.IsNullOrEmpty(Model.Phone) ? "—" : Model.Phone)</td></tr>
+            <tr><th>Роль</th><td>@Model.RoleDisplayName</td></tr>
+            @if (!string.IsNullOrEmpty(Model.StoreName))
+            {
+                <tr><th>Магазин</th><td>@Model.StoreName</td></tr>
+            }
+            <tr><th>Дата регистрации</th><td>@Model.RegisteredAt.ToLocalTime().ToString("dd.MM.yyyy")</td></tr>
+        </table>
+
+        @if (User.IsInRole(RoleNames.Client))
+        {
+            <p class="muted text-center">История заказов и адреса доставки появятся позже.</p>
+        }
+        else
+        {
+            <p class="muted text-center">Рабочие разделы сотрудника появятся позже.</p>
+        }
+    </div>
+</section>

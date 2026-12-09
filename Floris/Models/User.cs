@@ -37,6 +37,12 @@ namespace Floris.Models
         /// <summary>Роль пользователя.</summary>
         public Role Role { get; set; } = null!;
 
+        /// <summary>Идентификатор магазина, в котором работает сотрудник (null для клиентов и администратора).</summary>
+        public int? StoreId { get; set; }
+
+        /// <summary>Магазин сотрудника.</summary>
+        public Store? Store { get; set; }
+
         /// <summary>Сохранённые адреса доставки.</summary>
         public ICollection<UserAddress> Addresses { get; set; } = new List<UserAddress>();
 

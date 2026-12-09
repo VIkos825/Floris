@@ -549,12 +549,17 @@ namespace Floris.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("StoreId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("RoleId");
+
+                    b.HasIndex("StoreId");
 
                     b.ToTable("Users");
                 });
@@ -774,7 +779,14 @@ namespace Floris.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Floris.Models.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Role");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Floris.Models.UserAddress", b =>
