@@ -172,7 +172,8 @@ namespace Floris.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StoreId", "SlotDate");
+                    b.HasIndex("StoreId", "SlotDate", "TimeFrom")
+                        .IsUnique();
 
                     b.ToTable("DeliverySlots");
                 });

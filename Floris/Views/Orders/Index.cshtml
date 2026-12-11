@@ -1,0 +1,40 @@
+@model IReadOnlyList<OrderListItemViewModel>
+@{
+    ViewData["Title"] = "Мои заказы";
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Мои заказы</h2>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-cart">
+                <p>У вас пока нет заказов.</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Перейти в каталог</a>
+            </div>
+        }
+        else
+        {
+            <table class="orders-table">
+                <thead>
+                    <tr><th>№</th><th>Дата</th><th>Магазин</th><th>Товаров</th><th>Сумма</th><th>Статус</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td>@order.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@order.StoreName</td>
+                            <td>@order.ItemsCount</td>
+                            <td>@order.TotalAmount.ToRub()</td>
+                            <td><span class="status-badge @order.Status.ToCssClass()">@order.Status.ToDisplayName()</span></td>
+                            <td><a asp-action="Details" asp-route-id="@order.Id">Подробнее</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>

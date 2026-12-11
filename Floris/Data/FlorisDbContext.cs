@@ -107,7 +107,7 @@ namespace Floris.Data
             modelBuilder.Entity<DeliverySlot>()
                 .HasOne(ds => ds.Store).WithMany(s => s.DeliverySlots)
                 .HasForeignKey(ds => ds.StoreId).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<DeliverySlot>().HasIndex(ds => new { ds.StoreId, ds.SlotDate });
+            modelBuilder.Entity<DeliverySlot>().HasIndex(ds => new { ds.StoreId, ds.SlotDate, ds.TimeFrom }).IsUnique();
 
             // ----- Заказы -----
             modelBuilder.Entity<Order>()

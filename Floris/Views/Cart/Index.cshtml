@@ -1,0 +1,87 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Корзина</h2>
+        <p class="text-center muted-line">
+            Цены и наличие: <strong>@Model.Store.Name</strong> ·
+            <a asp-controller="Store" asp-action="Select" asp-route-returnUrl="@Url.Action("Index", "Cart")">сменить магазин</a>
+        </p>
+
+        @if (Model.Lines.Count == 0)
+        {
+            <div class="empty-cart">
+                <p>В корзине пока пусто.</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Перейти в каталог</a>
+            </div>
+        }
+        else
+        {
+            <div class="cart-lines">
+                @foreach (var line in Model.Lines)
+                {
+                    <div class="cart-line @(line.Problem != null ? "cart-line-problem" : null)">
+                        <img class="cart-line-image" src="@(line.PhotoUrl ?? Url.Content("~/images/placeholder.svg"))" alt="@line.Name">
+
+                        <div class="cart-line-info">
+                            <div class="cart-line-name">@line.Name</div>
+                            @if (line.Problem != null)
+                            {
+                                <div class="field-error">@line.Problem</div>
+                            }
+                            else
+                            {
+                                <div class="muted-small">@line.UnitPrice.ToRub() за шт.</div>
+                            }
+                        </div>
+
+                        <div class="qty-controls">
+                            <form asp-action="Update" method="post" class="inline-form">
+                                <input type="hidden" name="productId" value="@line.ProductId" />
+                                <input type="hidden" name="quantity" value="@(line.Quantity - 1)" />
+                                <button type="submit" class="qty-btn" aria-label="Уменьшить">−</button>
+                            </form>
+                            <span class="qty-value">@line.Quantity</span>
+                            <form asp-action="Update" method="post" class="inline-form">
+                                <input type="hidden" name="productId" value="@line.ProductId" />
+                                <input type="hidden" name="quantity" value="@(line.Quantity + 1)" />
+                                <button type="submit" class="qty-btn" aria-label="Увеличить">+</button>
+                            </form>
+                        </div>
+
+                        <div class="cart-line-total">@(line.Problem == null ? line.LineTotal.ToRub() : "—")</div>
+
+                        <form asp-action="Remove" method="post" class="inline-form">
+                            <input type="hidden" name="productId" value="@line.ProductId" />
+                            <button type="submit" class="qty-btn qty-btn-remove" aria-label="Удалить" title="Удалить">✕</button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row"><span>Товары (@Model.ItemsCount шт.)</span><strong>@Model.Subtotal.ToRub()</strong></div>
+                <p class="muted-small">
+                    Доставка @Model.Store.DeliveryFlatRate.ToRub(), бесплатно от @Model.Store.FreeDeliveryAbove.ToRub(). Самовывоз бесплатно.
+                    Точная стоимость будет на следующем шаге.
+                </p>
+                <div class="cart-actions">
+                    <form asp-action="Clear" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-outline">Очистить корзину</button>
+                    </form>
+                    @if (Model.CanCheckout)
+                    {
+                        <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary btn-large">Оформить заказ</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primary btn-large" disabled title="Исправьте отмеченные позиции">Оформить заказ</button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

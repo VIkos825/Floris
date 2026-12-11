@@ -1,4 +1,7 @@
 @model CatalogItemViewModel
+@{
+    var currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
 
 <div class="product-card @(Model.IsInStock ? null : "product-card-out")">
     <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id" class="product-link">
@@ -23,7 +26,23 @@
                 }
                 @(Model.HasStoreData ? "" : "от ")@Model.Price.ToRub()
             </span>
-            <button class="btn btn-primary btn-small" disabled title="Корзина появится на следующих этапах">В корзину</button>
+            @if (!Model.HasStoreData)
+            {
+                <a asp-controller="Store" asp-action="Select" asp-route-returnUrl="@currentUrl" class="btn btn-outline btn-small">Выбрать магазин</a>
+            }
+            else if (Model.IsInStock)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="inline-form">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                    <button type="submit" class="btn btn-primary btn-small">В корзину</button>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline btn-small" disabled>Нет в наличии</button>
+            }
         </div>
     </div>
 </div>

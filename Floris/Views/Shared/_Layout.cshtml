@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
 </head>
 <body>
     <header class="header">
@@ -19,6 +20,10 @@
                 <nav class="nav">
                     <a asp-controller="Home" asp-action="Index">Главная</a>
                     <a asp-controller="Catalog" asp-action="Index">Каталог</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Orders" asp-action="Index">Мои заказы</a>
+                    }
                     <a asp-controller="Home" asp-action="About">О проекте</a>
                     <a asp-controller="Home" asp-action="Contacts">Контакты</a>
                 </nav>
@@ -35,11 +40,20 @@
                     {
                         <a asp-controller="Account" asp-action="Login" class="btn btn-outline">Войти</a>
                     }
-                    <button class="btn btn-primary" disabled title="Корзина появится на следующем этапе">Корзина (0)</button>
+                    @await Component.InvokeAsync("CartSummary")
                 </div>
             </div>
         </div>
     </header>
+
+    @if (TempData["FlashSuccess"] is string flashSuccess)
+    {
+        <div class="container"><div class="flash flash-success">@flashSuccess</div></div>
+    }
+    @if (TempData["FlashError"] is string flashError)
+    {
+        <div class="container"><div class="flash flash-error">@flashError</div></div>
+    }
 
     <main>
         @RenderBody()

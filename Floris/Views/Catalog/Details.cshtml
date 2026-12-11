@@ -1,6 +1,8 @@
+@using Floris.Services
 @model ProductDetailsViewModel
 @{
     var item = Model.Item;
+    var currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
     ViewData["Title"] = item.Name;
 }
 
@@ -36,7 +38,15 @@
                 <p class="muted-small">Магазин: @Model.Store.Name, @Model.Store.Address</p>
 
                 <div class="product-details-actions">
-                    <button class="btn btn-primary btn-large" disabled title="Корзина появится на следующих этапах">В корзину</button>
+                    @if (item.IsInStock)
+                    {
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="add-form">
+                            <input type="hidden" name="productId" value="@item.Id" />
+                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                            <input type="number" name="quantity" value="1" min="1" max="@Math.Min(item.Quantity, CartLimits.MaxQuantityPerLine)" class="qty-input" aria-label="Количество" />
+                            <button type="submit" class="btn btn-primary btn-large">В корзину</button>
+                        </form>
+                    }
                     <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline btn-large">← В каталог</a>
                 </div>
             </div>

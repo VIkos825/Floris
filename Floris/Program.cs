@@ -1,5 +1,6 @@
 using Floris.Data;
 using Floris.Services;
+using Floris.Services.Payments;
 using Floris.Settings;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,13 @@ namespace Floris
             builder.Services.AddScoped<IStoreService, StoreService>();
             builder.Services.AddScoped<IStoreSelectionService, StoreSelectionService>();
             builder.Services.AddScoped<ICatalogService, CatalogService>();
+            builder.Services.AddScoped<ICartStorage, CookieCartStorage>();
+            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<ISlotService, SlotService>();
+            builder.Services.AddSingleton<FakeBankClient>();
+            builder.Services.AddScoped<IPaymentGateway, FakeBankPaymentAdapter>();
+            builder.Services.AddScoped<ICheckoutFacade, CheckoutFacade>();
+            builder.Services.AddScoped<IOrderService, OrderService>();
 
             var app = builder.Build();
 

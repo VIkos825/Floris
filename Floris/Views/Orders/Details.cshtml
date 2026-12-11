@@ -1,0 +1,60 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Заказ №{Model.Id}";
+}
+
+<section class="page">
+    <div class="container">
+        <p class="breadcrumbs"><a asp-action="Index">Мои заказы</a> / Заказ №@Model.Id</p>
+
+        <h2 class="section-title">
+            Заказ №@Model.Id
+            <span class="status-badge @Model.Status.ToCssClass()">@Model.Status.ToDisplayName()</span>
+        </h2>
+
+        <div class="order-grid">
+            <table class="info-table">
+                <tr><th>Создан</th><td>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td></tr>
+                <tr><th>Магазин</th><td>@Model.StoreName, @Model.StoreAddress</td></tr>
+                <tr><th>Получение</th><td>@Model.DeliveryMethod.ToDisplayName()</td></tr>
+                @if (!string.IsNullOrEmpty(Model.DeliveryAddress))
+                {
+                    <tr><th>Адрес</th><td>@Model.DeliveryAddress</td></tr>
+                }
+                <tr><th>Дата и время</th><td>@Model.SlotText</td></tr>
+                <tr><th>Получатель</th><td>@Model.RecipientName, @Model.RecipientPhone</td></tr>
+                @if (Model.IsAnonymous)
+                {
+                    <tr><th>Анонимно</th><td>Да, отправителя не называем</td></tr>
+                }
+                @if (!string.IsNullOrEmpty(Model.Comment))
+                {
+                    <tr><th>Комментарий</th><td>@Model.Comment</td></tr>
+                }
+                @if (Model.PaymentMethod.HasValue && Model.PaymentStatus.HasValue)
+                {
+                    <tr><th>Оплата</th><td>@Model.PaymentMethod.Value.ToDisplayName(), @Model.PaymentStatus.Value.ToDisplayName()</td></tr>
+                }
+            </table>
+
+            <div class="checkout-summary">
+                <h3>Состав заказа</h3>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="summary-row"><span>@item.Name × @item.Quantity</span><span>@item.Total.ToRub()</span></div>
+                }
+                <hr />
+                <div class="summary-row"><span>Доставка</span><span>@(Model.DeliveryCost == 0 ? "Бесплатно" : Model.DeliveryCost.ToRub())</span></div>
+                <div class="summary-row summary-total"><span>Итого</span><strong>@Model.TotalAmount.ToRub()</strong></div>
+
+                @if (Model.CanCancel)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Отменить заказ №@(Model.Id)?');">
+                        <button type="submit" class="btn btn-outline auth-submit">Отменить заказ</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,137 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+    var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    var store = Model.Cart.Store;
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Оформление заказа</h2>
+
+        <form asp-action="Index" method="post" novalidate>
+            <div class="checkout-layout">
+                <div class="checkout-form">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+
+                    <h3>Получение</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" asp-for="DeliveryMethod" value="Delivery" /> Доставка курьером
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" asp-for="DeliveryMethod" value="Pickup" /> Самовывоз: @store.Name, @store.Address
+                        </label>
+                    </div>
+
+                    <div class="form-group" id="address-block">
+                        <label asp-for="Address"></label>
+                        <input asp-for="Address" class="form-control" autocomplete="street-address" placeholder="Город, улица, дом, квартира" />
+                        <span asp-validation-for="Address" class="field-error"></span>
+                    </div>
+
+                    <h3>Дата и время</h3>
+                    @if (Model.SlotDays.Count == 0)
+                    {
+                        <p class="field-error">Нет свободных слотов на ближайшую неделю. Попробуйте позже или позвоните в магазин.</p>
+                    }
+                    @foreach (var day in Model.SlotDays)
+                    {
+                        <div class="slot-group">
+                            <div class="slot-date">@day.Date.ToString("dddd, d MMMM", ru)</div>
+                            <div class="slot-options">
+                                @foreach (var slot in day.Slots)
+                                {
+                                    <label class="slot-option">
+                                        <input type="radio" asp-for="SlotId" value="@slot.Id" data-surcharge="@((int)slot.Surcharge)" />
+                                        <span>@slot.TimeFrom.ToTimeText()–@slot.TimeTo.ToTimeText()@(slot.Surcharge > 0 ? " (+" + slot.Surcharge.ToRub() + ")" : "")</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+                    <span asp-validation-for="SlotId" class="field-error"></span>
+
+                    <h3>Получатель</h3>
+                    <div class="form-group">
+                        <label asp-for="RecipientName"></label>
+                        <input asp-for="RecipientName" class="form-control" />
+                        <span asp-validation-for="RecipientName" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="RecipientPhone"></label>
+                        <input asp-for="RecipientPhone" class="form-control" type="tel" placeholder="+7 (900) 123-45-67" />
+                        <span asp-validation-for="RecipientPhone" class="field-error"></span>
+                    </div>
+                    <label class="filter-check">
+                        <input asp-for="IsAnonymous" type="checkbox" /> @Html.DisplayNameFor(m => m.IsAnonymous)
+                    </label>
+
+                    <div class="form-group">
+                        <label asp-for="Comment"></label>
+                        <textarea asp-for="Comment" class="form-control" rows="3" maxlength="500"></textarea>
+                        <span asp-validation-for="Comment" class="field-error"></span>
+                    </div>
+
+                    <h3>Оплата</h3>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" asp-for="PaymentMethod" value="Card" /> Банковская карта (демо-оплата)</label>
+                        <label class="radio-option"><input type="radio" asp-for="PaymentMethod" value="Sbp" /> СБП (демо-оплата)</label>
+                        <label class="radio-option"><input type="radio" asp-for="PaymentMethod" value="Cash" /> Наличными при получении</label>
+                    </div>
+                    <p class="muted-small">Это учебный проект: реальные деньги не списываются, карту вводить не нужно.</p>
+                </div>
+
+                <aside class="checkout-summary" id="summary"
+                       data-subtotal="@((int)Model.Cart.Subtotal)"
+                       data-flat="@((int)store.DeliveryFlatRate)"
+                       data-free="@((int)store.FreeDeliveryAbove)">
+                    <h3>Ваш заказ</h3>
+                    @foreach (var line in Model.Cart.Lines)
+                    {
+                        <div class="summary-row"><span>@line.Name × @line.Quantity</span><span>@line.LineTotal.ToRub()</span></div>
+                    }
+                    <hr />
+                    <div class="summary-row"><span>Товары</span><span>@Model.Cart.Subtotal.ToRub()</span></div>
+                    <div class="summary-row"><span>Доставка</span><span id="delivery-cost">—</span></div>
+                    <div class="summary-row summary-total"><span>Итого</span><strong id="total-cost">—</strong></div>
+                    <button type="submit" class="btn btn-primary btn-large auth-submit">Подтвердить заказ</button>
+                    <p class="muted-small">Итоговая сумма уточняется сервером при оформлении.</p>
+                </aside>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var summary = document.getElementById('summary');
+            var subtotal = parseInt(summary.dataset.subtotal, 10);
+            var flat = parseInt(summary.dataset.flat, 10);
+            var free = parseInt(summary.dataset.free, 10);
+            var addressBlock = document.getElementById('address-block');
+
+            function rub(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+
+            function update() {
+                var method = document.querySelector('input[name="DeliveryMethod"]:checked');
+                var isDelivery = !method || method.value === 'Delivery';
+                var slot = document.querySelector('input[name="SlotId"]:checked');
+                var surcharge = slot ? parseInt(slot.dataset.surcharge || '0', 10) : 0;
+
+                addressBlock.style.display = isDelivery ? '' : 'none';
+
+                var delivery = isDelivery ? (subtotal >= free ? 0 : flat) + surcharge : 0;
+                document.getElementById('delivery-cost').textContent = delivery === 0 ? 'Бесплатно' : rub(delivery);
+                document.getElementById('total-cost').textContent = rub(subtotal + delivery);
+            }
+
+            document.querySelectorAll('input[name="DeliveryMethod"], input[name="SlotId"]').forEach(function (el) {
+                el.addEventListener('change', update);
+            });
+            update();
+        })();
+    </script>
+}
