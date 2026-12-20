@@ -1,0 +1,39 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Редактирование профиля";
+}
+
+<section class="page">
+    <div class="container">
+        <div class="auth-card">
+            <h2 class="auth-title">Редактирование профиля</h2>
+
+            <form asp-action="Edit" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+
+                <div class="form-group">
+                    <label asp-for="FirstName"></label>
+                    <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName"></label>
+                    <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Phone"></label>
+                    <input asp-for="Phone" class="form-control" type="tel" placeholder="+7 (900) 123-45-67" />
+                    <span asp-validation-for="Phone" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large auth-submit">Сохранить</button>
+            </form>
+            <p class="auth-switch"><a asp-action="Profile">← В профиль</a></p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

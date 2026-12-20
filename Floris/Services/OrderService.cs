@@ -50,6 +50,7 @@ namespace Floris.Services
                 .Include(o => o.DeliveryAddress)
                 .Include(o => o.DeliverySlot)
                 .Include(o => o.Payments)
+                .Include(o => o.Photos)
                 .Include(o => o.Items).ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(o => o.Id == orderId, ct);
 
@@ -86,8 +87,26 @@ namespace Floris.Services
                 TotalAmount = order.TotalAmount,
                 PaymentMethod = payment?.Method,
                 PaymentStatus = payment?.Status,
-                CanCancel = order.UserId == userId && workflow.CanClientCancel && workflow.CanMoveTo(OrderStatus.Cancelled)
+                CanCancel = order.UserId == userId && workflow.CanClientCancel && workflow.CanMoveTo(OrderStatus.Cancelled),
+                IsOwner = order.UserId == userId,
+                Photos = order.Photos.OrderBy(p => p.Id)
+                    .Select(p => new OrderPhotoViewModel { Url = p.Url, Type = p.Type }).ToList()
             };
+        }
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<RepeatItem>?> GetRepeatItemsAsync(int orderId, int userId, CancellationToken ct = default)
+        {
+            if (!await _db.Orders.AnyAsync(o => o.Id == orderId && o.UserId == userId, ct))
+            {
+                return null;
+            }
+
+            return await _db.OrderItems.AsNoTracking()
+                .Where(i => i.OrderId == orderId && i.ProductId != null)
+                .GroupBy(i => i.ProductId!.Value)
+                .Select(g => new RepeatItem(g.Key, g.Sum(i => i.Quantity)))
+                .ToListAsync(ct);
         }
 
         /// <inheritdoc />

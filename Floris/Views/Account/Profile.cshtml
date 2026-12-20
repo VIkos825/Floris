@@ -19,13 +19,17 @@
             <tr><th>Дата регистрации</th><td>@Model.RegisteredAt.ToLocalTime().ToString("dd.MM.yyyy")</td></tr>
         </table>
 
-        @if (User.IsInRole(RoleNames.Client))
-        {
-            <p class="text-center">
-                <a asp-controller="Orders" asp-action="Index" class="btn btn-primary">Мои заказы</a>
-            </p>
-        }
-        else
+        <div class="profile-actions">
+            <a asp-action="Edit" class="btn btn-primary">Редактировать профиль</a>
+            <a asp-action="ChangePassword" class="btn btn-outline">Сменить пароль</a>
+            @if (User.IsInRole(RoleNames.Client))
+            {
+                <a asp-controller="Addresses" asp-action="Index" class="btn btn-outline">Мои адреса</a>
+                <a asp-controller="Orders" asp-action="Index" class="btn btn-outline">Мои заказы</a>
+            }
+        </div>
+
+        @if (!User.IsInRole(RoleNames.Client))
         {
             <p class="muted text-center">Рабочие разделы сотрудника появятся на следующих этапах.</p>
         }

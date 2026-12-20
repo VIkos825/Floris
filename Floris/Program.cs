@@ -49,6 +49,7 @@ namespace Floris
             builder.Services.AddScoped<IPaymentGateway, FakeBankPaymentAdapter>();
             builder.Services.AddScoped<ICheckoutFacade, CheckoutFacade>();
             builder.Services.AddScoped<IOrderService, OrderService>();
+            builder.Services.AddScoped<IAddressService, AddressService>();
 
             var app = builder.Build();
 

@@ -11,12 +11,18 @@ namespace Floris.Controllers
     public class OrdersController : Controller
     {
         private readonly IOrderService _orders;
+        private readonly ICartService _cart;
+        private readonly IStoreSelectionService _selection;
 
         /// <summary>Создаёт контроллер.</summary>
         /// <param name="orders">Сервис заказов.</param>
-        public OrdersController(IOrderService orders)
+        /// <param name="cart">Сервис корзины.</param>
+        /// <param name="selection">Сервис выбора магазина.</param>
+        public OrdersController(IOrderService orders, ICartService cart, IStoreSelectionService selection)
         {
             _orders = orders;
+            _cart = cart;
+            _selection = selection;
         }
 
         /// <summary>Список заказов текущего пользователя.</summary>
@@ -43,6 +49,45 @@ namespace Floris.Controllers
             if (model == null) return NotFound();
 
             return View(model);
+        }
+
+        /// <summary>Кладёт товары прошлого заказа в корзину (по ценам и наличию выбранного магазина).</summary>
+        /// <param name="id">Номер заказа.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Переход в корзину.</returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Repeat(int id, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            if (!userId.HasValue) return Challenge();
+
+            var store = await _selection.GetSelectedStoreAsync(ct);
+            if (store == null)
+            {
+                return RedirectToAction("Select", "Store", new { returnUrl = Url.Action(nameof(Details), new { id }) });
+            }
+
+            var items = await _orders.GetRepeatItemsAsync(id, userId.Value, ct);
+            if (items == null) return NotFound();
+            if (items.Count == 0)
+            {
+                TempData["FlashError"] = "В этом заказе нет товаров каталога, повторить нечего.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var added = 0;
+            var skipped = 0;
+            foreach (var item in items)
+            {
+                var result = await _cart.AddAsync(store, item.ProductId, item.Quantity, ct);
+                if (result.Succeeded) added++; else skipped++;
+            }
+
+            TempData[added > 0 ? "FlashSuccess" : "FlashError"] = skipped == 0
+                ? $"Товары заказа добавлены в корзину (позиций: {added})."
+                : $"В корзину добавлено позиций: {added}. Недоступно в этом магазине: {skipped}.";
+            return RedirectToAction("Index", "Cart");
         }
 
         /// <summary>Отменяет заказ клиента.</summary>

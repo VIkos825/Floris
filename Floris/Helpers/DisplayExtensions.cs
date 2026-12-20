@@ -54,6 +54,17 @@ namespace Floris.Helpers
             _ => method.ToString()
         };
 
+        /// <summary>Название типа фотографии.</summary>
+        /// <param name="type">Тип фотографии.</param>
+        /// <returns>Текст для подписи.</returns>
+        public static string ToDisplayName(this PhotoType type) => type switch
+        {
+            PhotoType.Final => "Готовый букет",
+            PhotoType.Detail => "Детали",
+            PhotoType.Packaging => "Упаковка",
+            _ => type.ToString()
+        };
+
         /// <summary>Название статуса платежа.</summary>
         /// <param name="status">Статус платежа.</param>
         /// <returns>Текст для показа пользователю.</returns>

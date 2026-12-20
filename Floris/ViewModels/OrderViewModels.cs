@@ -40,6 +40,16 @@ namespace Floris.ViewModels
         public decimal Total => UnitPrice * Quantity;
     }
 
+    /// <summary>Фотография из фото-отчёта флориста.</summary>
+    public class OrderPhotoViewModel
+    {
+        /// <summary>Адрес изображения.</summary>
+        public string Url { get; set; } = string.Empty;
+
+        /// <summary>Тип фото для подписи.</summary>
+        public PhotoType Type { get; set; }
+    }
+
     /// <summary>Данные страницы заказа.</summary>
     public class OrderDetailsViewModel
     {
@@ -96,5 +106,11 @@ namespace Floris.ViewModels
 
         /// <summary>Может ли клиент отменить заказ сейчас.</summary>
         public bool CanCancel { get; set; }
+
+        /// <summary>Просматривает ли заказ его владелец (а не администратор).</summary>
+        public bool IsOwner { get; set; }
+
+        /// <summary>Фото-отчёт флориста (пусто, пока фото не загружены).</summary>
+        public List<OrderPhotoViewModel> Photos { get; set; } = new();
     }
 }

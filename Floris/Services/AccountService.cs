@@ -102,6 +102,44 @@ namespace Floris.Services
                 .FirstOrDefaultAsync(u => u.Id == userId, ct);
         }
 
+        /// <inheritdoc />
+        public async Task<OperationResult> UpdateProfileAsync(int userId, ProfileEditViewModel model, CancellationToken ct = default)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+            if (user == null)
+            {
+                return OperationResult.Fail("Пользователь не найден.");
+            }
+
+            user.FirstName = model.FirstName.Trim();
+            user.LastName = string.IsNullOrWhiteSpace(model.LastName) ? null : model.LastName.Trim();
+            user.Phone = string.IsNullOrWhiteSpace(model.Phone) ? null : model.Phone.Trim();
+            await _db.SaveChangesAsync(ct);
+
+            return OperationResult.Ok("Профиль обновлён.");
+        }
+
+        /// <inheritdoc />
+        public async Task<OperationResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword,
+                                                               CancellationToken ct = default)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+            if (user == null)
+            {
+                return OperationResult.Fail("Пользователь не найден.");
+            }
+
+            if (_passwords.Verify(user.PasswordHash, currentPassword) == PasswordCheckResult.Failed)
+            {
+                return OperationResult.Fail("Текущий пароль указан неверно.");
+            }
+
+            user.PasswordHash = _passwords.Hash(newPassword);
+            await _db.SaveChangesAsync(ct);
+
+            return OperationResult.Ok("Пароль изменён.");
+        }
+
         /// <summary>Приводит email к единому виду: без пробелов по краям, в нижнем регистре.</summary>
         /// <param name="email">Введённый email.</param>
         /// <returns>Нормализованный email.</returns>

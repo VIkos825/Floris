@@ -13,6 +13,10 @@ namespace Floris.ViewModels
         [Display(Name = "Способ получения")]
         public DeliveryMethod DeliveryMethod { get; set; } = DeliveryMethod.Delivery;
 
+        /// <summary>Идентификатор выбранного сохранённого адреса (null — адрес вводится вручную).</summary>
+        [Display(Name = "Сохранённые адреса")]
+        public int? SavedAddressId { get; set; }
+
         /// <summary>Адрес доставки (обязателен только при доставке — проверяется в контроллере).</summary>
         [StringLength(300, ErrorMessage = "Не более 300 символов")]
         [Display(Name = "Адрес доставки")]
@@ -51,6 +55,11 @@ namespace Floris.ViewModels
         [BindNever]
         [ValidateNever]
         public CartViewModel Cart { get; set; } = new();
+
+        /// <summary>Сохранённые адреса пользователя (заполняются на сервере, из формы не приходят и не проверяются).</summary>
+        [BindNever]
+        [ValidateNever]
+        public IReadOnlyList<UserAddress> SavedAddresses { get; set; } = new List<UserAddress>();
 
         /// <summary>Свободные слоты (заполняются на сервере, из формы не приходят и не проверяются).</summary>
         [BindNever]

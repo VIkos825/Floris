@@ -19,6 +19,21 @@ namespace Floris.Services
         /// <returns>Результат с пользователем или общей ошибкой «неверный email или пароль».</returns>
         Task<AuthResult> LoginAsync(string email, string password, CancellationToken ct = default);
 
+        /// <summary>Обновляет имя, фамилию и телефон пользователя.</summary>
+        /// <param name="userId">Идентификатор пользователя.</param>
+        /// <param name="model">Данные формы редактирования профиля.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Результат со сообщением для пользователя.</returns>
+        Task<OperationResult> UpdateProfileAsync(int userId, ProfileEditViewModel model, CancellationToken ct = default);
+
+        /// <summary>Меняет пароль пользователя после проверки текущего.</summary>
+        /// <param name="userId">Идентификатор пользователя.</param>
+        /// <param name="currentPassword">Текущий пароль.</param>
+        /// <param name="newPassword">Новый пароль.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Результат со сообщением для пользователя.</returns>
+        Task<OperationResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword, CancellationToken ct = default);
+
         /// <summary>Возвращает пользователя с ролью и магазином.</summary>
         /// <param name="userId">Идентификатор пользователя.</param>
         /// <param name="ct">Токен отмены запроса.</param>

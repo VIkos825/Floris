@@ -128,6 +128,84 @@ namespace Floris.Controllers
             return View(ProfileViewModel.FromUser(user));
         }
 
+        /// <summary>Форма редактирования профиля.</summary>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Форма с текущими данными.</returns>
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Edit(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var user = userId.HasValue ? await _accounts.GetByIdAsync(userId.Value, ct) : null;
+            if (user == null) return RedirectToAction("Login");
+
+            return View(new ProfileEditViewModel
+            {
+                FirstName = user.FirstName ?? string.Empty,
+                LastName = user.LastName,
+                Phone = user.Phone
+            });
+        }
+
+        /// <summary>Сохраняет изменения профиля.</summary>
+        /// <param name="model">Данные формы.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Переход в профиль или форма с ошибками.</returns>
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(ProfileEditViewModel model, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            if (!userId.HasValue) return RedirectToAction("Login");
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _accounts.UpdateProfileAsync(userId.Value, model, ct);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, result.Message ?? "Не удалось сохранить профиль.");
+                return View(model);
+            }
+
+            await RefreshSignInAsync(userId.Value, ct);
+            TempData["FlashSuccess"] = result.Message;
+            return RedirectToAction(nameof(Profile));
+        }
+
+        /// <summary>Форма смены пароля.</summary>
+        /// <returns>Пустая форма.</returns>
+        [Authorize]
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            return View(new ChangePasswordViewModel());
+        }
+
+        /// <summary>Меняет пароль.</summary>
+        /// <param name="model">Данные формы.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        /// <returns>Переход в профиль или форма с ошибками.</returns>
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            if (!userId.HasValue) return RedirectToAction("Login");
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _accounts.ChangePasswordAsync(userId.Value, model.CurrentPassword, model.NewPassword, ct);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), result.Message ?? "Не удалось сменить пароль.");
+                return View(model);
+            }
+
+            _logger.LogInformation("Пользователь {UserId} сменил пароль", userId.Value);
+            TempData["FlashSuccess"] = result.Message;
+            return RedirectToAction(nameof(Profile));
+        }
+
         /// <summary>Страница «Доступ запрещён» (недостаточно прав для раздела).</summary>
         /// <returns>Страница с кодом 403.</returns>
         public IActionResult AccessDenied()
@@ -145,6 +223,21 @@ namespace Floris.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 UserClaims.Create(user),
                 new AuthenticationProperties { IsPersistent = isPersistent });
+        }
+
+        /// <summary>Обновляет cookie входа (например, после смены имени), сохраняя настройку «Запомнить меня».</summary>
+        /// <param name="userId">Идентификатор пользователя.</param>
+        /// <param name="ct">Токен отмены запроса.</param>
+        private async Task RefreshSignInAsync(int userId, CancellationToken ct)
+        {
+            var user = await _accounts.GetByIdAsync(userId, ct);
+            if (user == null) return;
+
+            var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                UserClaims.Create(user),
+                current.Properties ?? new AuthenticationProperties());
         }
 
         /// <summary>Возвращает пользователя на локальный адрес или на главную (защита от перенаправления на чужие сайты).</summary>

@@ -1,0 +1,38 @@
+@model AddressFormViewModel
+@{
+    ViewData["Title"] = "Изменение адреса";
+}
+
+<section class="page">
+    <div class="container">
+        <div class="auth-card">
+            <h2 class="auth-title">Изменение адреса</h2>
+
+            <form asp-action="Edit" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="form-group">
+                    <label asp-for="Title"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="FullAddress"></label>
+                    <input asp-for="FullAddress" class="form-control" />
+                    <span asp-validation-for="FullAddress" class="field-error"></span>
+                </div>
+                <label class="filter-check">
+                    <input asp-for="IsDefault" type="checkbox" /> @Html.DisplayNameFor(m => m.IsDefault)
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-large auth-submit">Сохранить</button>
+            </form>
+            <p class="auth-switch"><a asp-action="Index">← К списку адресов</a></p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

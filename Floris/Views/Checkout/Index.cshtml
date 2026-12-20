@@ -24,10 +24,27 @@
                         </label>
                     </div>
 
-                    <div class="form-group" id="address-block">
-                        <label asp-for="Address"></label>
-                        <input asp-for="Address" class="form-control" autocomplete="street-address" placeholder="Город, улица, дом, квартира" />
-                        <span asp-validation-for="Address" class="field-error"></span>
+                    <div id="address-block">
+                        @if (Model.SavedAddresses.Count > 0)
+                        {
+                            <div class="form-group">
+                                <label asp-for="SavedAddressId"></label>
+                                <select asp-for="SavedAddressId" class="form-control">
+                                    <option value="">— Ввести другой адрес —</option>
+                                    @foreach (var saved in Model.SavedAddresses)
+                                    {
+                                        <option value="@saved.Id">@saved.Title: @saved.FullAddress</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="SavedAddressId" class="field-error"></span>
+                            </div>
+                        }
+                        <div class="form-group" id="new-address-block">
+                            <label asp-for="Address"></label>
+                            <input asp-for="Address" class="form-control" autocomplete="street-address" placeholder="Город, улица, дом, квартира" />
+                            <span asp-validation-for="Address" class="field-error"></span>
+                            <small class="muted-small">Новый адрес сохранится в вашем профиле.</small>
+                        </div>
                     </div>
 
                     <h3>Дата и время</h3>
@@ -112,6 +129,8 @@
             var flat = parseInt(summary.dataset.flat, 10);
             var free = parseInt(summary.dataset.free, 10);
             var addressBlock = document.getElementById('address-block');
+            var newAddressBlock = document.getElementById('new-address-block');
+            var savedSelect = document.getElementById('SavedAddressId');
 
             function rub(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
 
@@ -122,13 +141,14 @@
                 var surcharge = slot ? parseInt(slot.dataset.surcharge || '0', 10) : 0;
 
                 addressBlock.style.display = isDelivery ? '' : 'none';
+                newAddressBlock.style.display = (!savedSelect || savedSelect.value === '') ? '' : 'none';
 
                 var delivery = isDelivery ? (subtotal >= free ? 0 : flat) + surcharge : 0;
                 document.getElementById('delivery-cost').textContent = delivery === 0 ? 'Бесплатно' : rub(delivery);
                 document.getElementById('total-cost').textContent = rub(subtotal + delivery);
             }
 
-            document.querySelectorAll('input[name="DeliveryMethod"], input[name="SlotId"]').forEach(function (el) {
+            document.querySelectorAll('input[name="DeliveryMethod"], input[name="SlotId"], select[name="SavedAddressId"]').forEach(function (el) {
                 el.addEventListener('change', update);
             });
             update();

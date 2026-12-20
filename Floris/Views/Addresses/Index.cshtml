@@ -1,0 +1,73 @@
+@model AddressFormViewModel
+@{
+    ViewData["Title"] = "Мои адреса";
+    var addresses = (IReadOnlyList<UserAddress>)ViewBag.Addresses;
+}
+
+<section class="page">
+    <div class="container">
+        <p class="breadcrumbs"><a asp-controller="Account" asp-action="Profile">Профиль</a> / Мои адреса</p>
+        <h2 class="section-title">Мои адреса</h2>
+
+        <div class="address-layout">
+            <div>
+                @if (addresses.Count == 0)
+                {
+                    <p class="muted">Сохранённых адресов пока нет. Добавьте первый — он будет подставляться при оформлении заказа.</p>
+                }
+                @foreach (var address in addresses)
+                {
+                    <div class="address-card @(address.IsDefault ? "address-card-default" : null)">
+                        <div class="address-card-info">
+                            <strong>@address.Title</strong>
+                            @if (address.IsDefault)
+                            {
+                                <span class="status-badge status-done">По умолчанию</span>
+                            }
+                            <div>@address.FullAddress</div>
+                        </div>
+                        <div class="address-card-actions">
+                            @if (!address.IsDefault)
+                            {
+                                <form asp-action="SetDefault" asp-route-id="@address.Id" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-outline btn-small">Сделать основным</button>
+                                </form>
+                            }
+                            <a asp-action="Edit" asp-route-id="@address.Id" class="btn btn-outline btn-small">Изменить</a>
+                            <form asp-action="Delete" asp-route-id="@address.Id" method="post" class="inline-form"
+                                  onsubmit="return confirm('Удалить адрес?');">
+                                <button type="submit" class="btn btn-outline btn-small">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="auth-card">
+                <h3 class="auth-title">Новый адрес</h3>
+                <form asp-action="Index" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="form-control" placeholder="Дом, Работа…" />
+                        <span asp-validation-for="Title" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="FullAddress"></label>
+                        <input asp-for="FullAddress" class="form-control" placeholder="Город, улица, дом, квартира" />
+                        <span asp-validation-for="FullAddress" class="field-error"></span>
+                    </div>
+                    <label class="filter-check">
+                        <input asp-for="IsDefault" type="checkbox" /> @Html.DisplayNameFor(m => m.IsDefault)
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-large auth-submit">Сохранить адрес</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

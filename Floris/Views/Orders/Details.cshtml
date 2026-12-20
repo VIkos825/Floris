@@ -47,6 +47,13 @@
                 <div class="summary-row"><span>Доставка</span><span>@(Model.DeliveryCost == 0 ? "Бесплатно" : Model.DeliveryCost.ToRub())</span></div>
                 <div class="summary-row summary-total"><span>Итого</span><strong>@Model.TotalAmount.ToRub()</strong></div>
 
+                @if (Model.IsOwner)
+                {
+                    <form asp-action="Repeat" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-primary auth-submit">Повторить заказ</button>
+                    </form>
+                }
+
                 @if (Model.CanCancel)
                 {
                     <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
@@ -56,5 +63,19 @@
                 }
             </div>
         </div>
+
+        @if (Model.Photos.Count > 0)
+        {
+            <h3 class="related-title">Фото-отчёт</h3>
+            <div class="photo-gallery">
+                @foreach (var photo in Model.Photos)
+                {
+                    <figure class="photo-item">
+                        <img src="@photo.Url" alt="@photo.Type.ToDisplayName()" loading="lazy" />
+                        <figcaption>@photo.Type.ToDisplayName()</figcaption>
+                    </figure>
+                }
+            </div>
+        }
     </div>
 </section>

@@ -15,6 +15,7 @@ namespace Floris.Controllers
         private readonly ISlotService _slots;
         private readonly ICheckoutFacade _checkout;
         private readonly IAccountService _accounts;
+        private readonly IAddressService _addresses;
         private readonly IStoreSelectionService _selection;
 
         /// <summary>Создаёт контроллер.</summary>
@@ -22,14 +23,16 @@ namespace Floris.Controllers
         /// <param name="slots">Сервис слотов.</param>
         /// <param name="checkout">Фасад оформления заказа.</param>
         /// <param name="accounts">Сервис учётных записей.</param>
+        /// <param name="addresses">Сервис адресов.</param>
         /// <param name="selection">Сервис выбора магазина.</param>
         public CheckoutController(ICartService cart, ISlotService slots, ICheckoutFacade checkout,
-                                  IAccountService accounts, IStoreSelectionService selection)
+                                  IAccountService accounts, IAddressService addresses, IStoreSelectionService selection)
         {
             _cart = cart;
             _slots = slots;
             _checkout = checkout;
             _accounts = accounts;
+            _addresses = addresses;
             _selection = selection;
         }
 
@@ -68,6 +71,7 @@ namespace Floris.Controllers
             }
 
             await FillAsync(model, store, cart, ct);
+            model.SavedAddressId = model.SavedAddresses.FirstOrDefault(a => a.IsDefault)?.Id;
             return View(model);
         }
 
@@ -92,12 +96,26 @@ namespace Floris.Controllers
                 return RedirectToAction("Index", "Cart");
             }
 
+            var userId = User.GetUserId();
+
+            if (model.DeliveryMethod == DeliveryMethod.Delivery && model.SavedAddressId.HasValue && userId.HasValue)
+            {
+                var saved = await _addresses.GetAsync(userId.Value, model.SavedAddressId.Value, ct);
+                if (saved == null)
+                {
+                    ModelState.AddModelError(nameof(model.SavedAddressId), "Выбранный адрес не найден");
+                }
+                else
+                {
+                    model.Address = saved.FullAddress;
+                }
+            }
+
             if (model.DeliveryMethod == DeliveryMethod.Delivery && string.IsNullOrWhiteSpace(model.Address))
             {
                 ModelState.AddModelError(nameof(model.Address), "Укажите адрес доставки");
             }
 
-            var userId = User.GetUserId();
             if (!ModelState.IsValid || !userId.HasValue)
             {
                 await FillAsync(model, store, cart, ct);
@@ -125,6 +143,11 @@ namespace Floris.Controllers
         {
             model.Cart = cart;
             model.SlotDays = await _slots.GetAvailableSlotsAsync(store, ct);
+
+            var userId = User.GetUserId();
+            model.SavedAddresses = userId.HasValue
+                ? await _addresses.GetUserAddressesAsync(userId.Value, ct)
+                : new List<UserAddress>();
         }
     }
 }
