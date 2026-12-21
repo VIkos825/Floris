@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Загруженные фото букетов
 Floris/wwwroot/uploads/
+
+# Папка логов
+logs/

@@ -4,17 +4,54 @@ using Floris.Services.Payments;
 using Floris.Settings;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
+using Serilog.Events;
 
 namespace Floris
 {
     /// <summary>Точка входа приложения Floris.</summary>
     public class Program
     {
-        /// <summary>Настраивает сервисы, применяет миграции, заполняет БД и запускает веб-сервер.</summary>
+        /// <summary>Настраивает журнал событий (Serilog) и запускает приложение. Необработанные ошибки запуска попадают в журнал.</summary>
         /// <param name="args">Аргументы командной строки.</param>
         public static void Main(string[] args)
         {
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+                .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
+                .Enrich.FromLogContext()
+                .WriteTo.Console()
+                .WriteTo.File(
+                    path: "logs/floris-.log",
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 14,
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+                .CreateLogger();
+
+            try
+            {
+                Log.Information("Запуск приложения Floris");
+                RunApp(args);
+            }
+            catch (Exception ex) when (ex is not HostAbortedException && ex.Source != "Microsoft.EntityFrameworkCore.Design")
+            {
+                Log.Fatal(ex, "Приложение аварийно завершило работу");
+                throw;
+            }
+            finally
+            {
+                Log.CloseAndFlush();
+            }
+        }
+
+        /// <summary>Настраивает сервисы, применяет миграции, заполняет БД и запускает веб-сервер.</summary>
+        /// <param name="args">Аргументы командной строки.</param>
+        private static void RunApp(string[] args)
+        {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Host.UseSerilog();
 
             builder.Services.AddControllersWithViews();
             builder.Services.AddHttpContextAccessor();
@@ -68,6 +105,7 @@ namespace Floris
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
+            app.UseSerilogRequestLogging();
 
             app.UseRouting();
             app.UseAuthentication();
