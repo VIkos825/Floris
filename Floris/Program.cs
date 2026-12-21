@@ -50,6 +50,10 @@ namespace Floris
             builder.Services.AddScoped<ICheckoutFacade, CheckoutFacade>();
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<IAddressService, AddressService>();
+            builder.Services.AddScoped<IOrderCancellationService, OrderCancellationService>();
+            builder.Services.AddScoped<IStaffOrderService, StaffOrderService>();
+            builder.Services.AddScoped<IAdminCatalogService, AdminCatalogService>();
+            builder.Services.AddSingleton<IImageStorage, ImageStorage>();
 
             var app = builder.Build();
 

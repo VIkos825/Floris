@@ -1,0 +1,118 @@
+@model StaffOrderDetailsViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"Заказ №{order.Id}";
+}
+
+<section class="page">
+    <div class="container">
+        <p class="breadcrumbs"><a asp-action="Orders">Заказы</a> / Заказ №@order.Id</p>
+
+        <h2 class="section-title">
+            Заказ №@order.Id
+            <span class="status-badge @order.Status.ToCssClass()">@order.Status.ToDisplayName()</span>
+        </h2>
+
+        <div class="order-grid">
+            <div>
+                <table class="info-table">
+                    <tr><th>Когда</th><td>@order.SlotText</td></tr>
+                    <tr><th>Получение</th><td>@order.DeliveryMethod.ToDisplayName()</td></tr>
+                    @if (!string.IsNullOrEmpty(order.DeliveryAddress))
+                    {
+                        <tr><th>Адрес</th><td>@order.DeliveryAddress</td></tr>
+                    }
+                    <tr><th>Получатель</th><td>@order.RecipientName, @order.RecipientPhone</td></tr>
+                    <tr>
+                        <th>Клиент</th>
+                        <td>
+                            @Model.CustomerName, @Model.CustomerEmail
+                            @if (!string.IsNullOrEmpty(Model.CustomerPhone))
+                            {
+                                <span>, @Model.CustomerPhone</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr><th>Магазин</th><td>@order.StoreName</td></tr>
+                    @if (order.IsAnonymous)
+                    {
+                        <tr><th>Анонимно</th><td>Да, отправителя получателю не называть</td></tr>
+                    }
+                    @if (!string.IsNullOrEmpty(order.Comment))
+                    {
+                        <tr><th>Комментарий</th><td>@order.Comment</td></tr>
+                    }
+                    @if (order.PaymentMethod.HasValue && order.PaymentStatus.HasValue)
+                    {
+                        <tr><th>Оплата</th><td>@order.PaymentMethod.Value.ToDisplayName(), @order.PaymentStatus.Value.ToDisplayName()</td></tr>
+                    }
+                </table>
+
+                @if (order.Photos.Count > 0)
+                {
+                    <h3 class="related-title">Фото-отчёт</h3>
+                    <div class="photo-gallery">
+                        @foreach (var photo in order.Photos)
+                        {
+                            <figure class="photo-item">
+                                <img src="@photo.Url" alt="@photo.Type.ToDisplayName()" loading="lazy" />
+                                <figcaption>@photo.Type.ToDisplayName()</figcaption>
+                            </figure>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div>
+                <div class="checkout-summary">
+                    <h3>Состав заказа</h3>
+                    @foreach (var item in order.Items)
+                    {
+                        <div class="summary-row"><span>@item.Name × @item.Quantity</span><span>@item.Total.ToRub()</span></div>
+                    }
+                    <hr />
+                    <div class="summary-row"><span>Доставка</span><span>@(order.DeliveryCost == 0 ? "Бесплатно" : order.DeliveryCost.ToRub())</span></div>
+                    <div class="summary-row summary-total"><span>Итого</span><strong>@order.TotalAmount.ToRub()</strong></div>
+                </div>
+
+                <div class="checkout-summary action-panel">
+                    <h3>Действия</h3>
+                    @if (Model.AvailableStatuses.Count == 0)
+                    {
+                        <p class="muted-small">Для вашей роли сейчас нет доступных действий.</p>
+                    }
+                    @foreach (var status in Model.AvailableStatuses)
+                    {
+                        <form asp-action="ChangeStatus" asp-route-id="@order.Id" method="post"
+                              onsubmit="@(status == OrderStatus.Cancelled ? "return confirm('Отменить заказ? Товары вернутся на склад.');" : null)">
+                            <input type="hidden" name="status" value="@status" />
+                            <button type="submit" class="btn @(status == OrderStatus.Cancelled ? "btn-outline" : "btn-primary") auth-submit">@status.ToActionText()</button>
+                        </form>
+                    }
+                </div>
+
+                @if (Model.CanUploadPhoto)
+                {
+                    <div class="checkout-summary action-panel">
+                        <h3>Фото-отчёт</h3>
+                        <form asp-action="UploadPhoto" asp-route-id="@order.Id" method="post" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <select name="type" class="form-control">
+                                    @foreach (var type in Enum.GetValues<PhotoType>())
+                                    {
+                                        <option value="@type">@type.ToDisplayName()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control" required />
+                            </div>
+                            <button type="submit" class="btn btn-primary auth-submit">Загрузить фото</button>
+                            <p class="muted-small">JPG, PNG или WEBP, до 5 МБ.</p>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

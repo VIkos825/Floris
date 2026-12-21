@@ -1,0 +1,74 @@
+@model StaffOrdersViewModel
+@{
+    ViewData["Title"] = Model.Heading;
+    var f = Model.Filter;
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">@Model.Heading</h2>
+
+        <div class="tabs">
+            <a asp-action="Orders" asp-route-tab="active" asp-route-storeId="@f.StoreId" class="@(f.Tab == "active" ? "tab tab-active" : "tab")">В работе</a>
+            <a asp-action="Orders" asp-route-tab="done" asp-route-storeId="@f.StoreId" class="@(f.Tab == "done" ? "tab tab-active" : "tab")">Выполненные</a>
+        </div>
+
+        @if (Model.IsAdmin)
+        {
+            <form method="get" asp-action="Orders" class="filter-form">
+                <input type="hidden" name="tab" value="@f.Tab" />
+                <select name="storeId" class="filter-input">
+                    <option value="">Все магазины</option>
+                    @foreach (var store in Model.Stores)
+                    {
+                        <option value="@store.Id" selected="@(f.StoreId == store.Id)">@store.Name</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary btn-small">Показать</button>
+            </form>
+        }
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="muted text-center">Заказов нет.</p>
+        }
+        else
+        {
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Когда</th>
+                        @if (Model.IsAdmin) { <th>Магазин</th> }
+                        <th>Получение</th>
+                        <th>Получатель</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Items)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td>@order.SlotText</td>
+                            @if (Model.IsAdmin) { <td>@order.StoreName</td> }
+                            <td>
+                                @order.DeliveryMethod.ToDisplayName()
+                                @if (!string.IsNullOrEmpty(order.Address))
+                                {
+                                    <div class="muted-small">@order.Address</div>
+                                }
+                            </td>
+                            <td>@order.RecipientName<div class="muted-small">@order.RecipientPhone</div></td>
+                            <td>@order.TotalAmount.ToRub()</td>
+                            <td><span class="status-badge @order.Status.ToCssClass()">@order.Status.ToDisplayName()</span></td>
+                            <td><a asp-action="Details" asp-route-id="@order.Id">Открыть</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>

@@ -33,6 +33,31 @@ namespace Floris.Helpers
             _ => string.Empty
         };
 
+        /// <summary>Текст кнопки, переводящей заказ в этот статус.</summary>
+        /// <param name="status">Новый статус.</param>
+        /// <returns>Подпись кнопки.</returns>
+        public static string ToActionText(this OrderStatus status) => status switch
+        {
+            OrderStatus.Confirmed => "Подтвердить заказ",
+            OrderStatus.Assembling => "Начать сборку",
+            OrderStatus.Ready => "Заказ собран",
+            OrderStatus.Delivering => "Взять в доставку",
+            OrderStatus.Delivered => "Отметить выполненным",
+            OrderStatus.Cancelled => "Отменить заказ",
+            _ => status.ToDisplayName()
+        };
+
+        /// <summary>Название типа товара.</summary>
+        /// <param name="type">Тип товара.</param>
+        /// <returns>Текст для показа пользователю.</returns>
+        public static string ToDisplayName(this ProductType type) => type switch
+        {
+            ProductType.Flower => "Цветок",
+            ProductType.Bouquet => "Букет",
+            ProductType.Accessory => "Аксессуар",
+            _ => type.ToString()
+        };
+
         /// <summary>Название способа получения.</summary>
         /// <param name="method">Способ получения.</param>
         /// <returns>Текст для показа пользователю.</returns>

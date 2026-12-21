@@ -1,0 +1,85 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Новый товар" : "Изменение товара";
+}
+
+<section class="page">
+    <div class="container">
+        <div class="auth-card auth-card-wide">
+            <h2 class="auth-title">@ViewData["Title"]</h2>
+
+            <form asp-action="Product" method="post" enctype="multipart/form-data" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="PhotoUrl" />
+
+                <div class="form-group">
+                    <label asp-for="Name"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CategoryId"></label>
+                    <select asp-for="CategoryId" class="form-control">
+                        <option value="0">— выберите категорию —</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">@category.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Type"></label>
+                    <select asp-for="Type" class="form-control">
+                        @foreach (var type in Enum.GetValues<ProductType>())
+                        {
+                            <option value="@type">@type.ToDisplayName()</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="BasePrice"></label>
+                    <input asp-for="BasePrice" type="number" min="1" step="1" class="form-control" />
+                    <span asp-validation-for="BasePrice" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ShelfLifeDays"></label>
+                    <input asp-for="ShelfLifeDays" type="number" min="1" max="365" class="form-control" />
+                    <span asp-validation-for="ShelfLifeDays" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Фото</label>
+                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                    {
+                        <img src="@Model.PhotoUrl" alt="Текущее фото" class="product-form-photo" />
+                    }
+                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                    <small class="muted-small">JPG, PNG или WEBP, до 5 МБ. Если не выбрать файл, фото не изменится.</small>
+                </div>
+
+                <label class="filter-check">
+                    <input asp-for="IsAvailable" type="checkbox" /> @Html.DisplayNameFor(m => m.IsAvailable)
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-large auth-submit">Сохранить</button>
+            </form>
+            <p class="auth-switch"><a asp-action="Products">← К списку товаров</a></p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

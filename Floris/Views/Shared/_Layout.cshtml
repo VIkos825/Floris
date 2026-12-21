@@ -20,9 +20,18 @@
                 <nav class="nav">
                     <a asp-controller="Home" asp-action="Index">Главная</a>
                     <a asp-controller="Catalog" asp-action="Index">Каталог</a>
-                    @if (User.Identity?.IsAuthenticated == true)
+                    @if (User.IsInRole(RoleNames.Client))
                     {
                         <a asp-controller="Orders" asp-action="Index">Мои заказы</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Florist) || User.IsInRole(RoleNames.Courier) || User.IsInRole(RoleNames.Admin))
+                    {
+                        <a asp-controller="Staff" asp-action="Orders">@(User.IsInRole(RoleNames.Admin) ? "Заказы" : User.IsInRole(RoleNames.Courier) ? "Доставки" : "Сборка")</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <a asp-controller="Admin" asp-action="Products">Товары</a>
+                        <a asp-controller="Admin" asp-action="Stock">Склад</a>
                     }
                     <a asp-controller="Home" asp-action="About">О проекте</a>
                     <a asp-controller="Home" asp-action="Contacts">Контакты</a>

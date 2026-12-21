@@ -1,0 +1,40 @@
+@model IReadOnlyList<AdminProductListItem>
+@{
+    ViewData["Title"] = "Товары";
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Товары</h2>
+
+        <p class="text-center">
+            <a asp-action="Product" class="btn btn-primary">Добавить товар</a>
+            <a asp-action="Stock" class="btn btn-outline">Остатки на складе</a>
+        </p>
+
+        <table class="orders-table">
+            <thead>
+                <tr><th>Название</th><th>Категория</th><th>Тип</th><th>Цена</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr class="@(product.IsAvailable ? null : "row-muted")">
+                        <td>@product.Name</td>
+                        <td>@product.CategoryName</td>
+                        <td>@product.Type.ToDisplayName()</td>
+                        <td>@product.BasePrice.ToRub()</td>
+                        <td>@(product.IsAvailable ? "Продаётся" : "Скрыт")</td>
+                        <td class="table-actions">
+                            <a asp-action="Product" asp-route-id="@product.Id">Изменить</a>
+                            <form asp-action="SetAvailability" asp-route-id="@product.Id" method="post" class="inline-form">
+                                <input type="hidden" name="isAvailable" value="@((!product.IsAvailable).ToString().ToLowerInvariant())" />
+                                <button type="submit" class="link-button">@(product.IsAvailable ? "Скрыть" : "Показать")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

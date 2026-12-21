@@ -373,3 +373,71 @@ textarea.form-control {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Этап 6: панели сотрудников и администратора ===== */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: white;
+    color: var(--text-color);
+    text-decoration: none;
+    box-shadow: var(--shadow);
+}
+
+.tab-active {
+    background: var(--primary-color);
+    color: white;
+}
+
+.action-panel {
+    margin-top: 20px;
+}
+
+    .action-panel form {
+        margin-bottom: 10px;
+    }
+
+.row-muted td {
+    color: #999;
+}
+
+.table-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.link-button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    font: inherit;
+}
+
+.auth-card-wide {
+    max-width: 600px;
+}
+
+.product-form-photo {
+    display: block;
+    max-width: 200px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.stock-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}

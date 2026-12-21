@@ -1,0 +1,41 @@
+@model StockPageViewModel
+@{
+    ViewData["Title"] = "Остатки";
+}
+
+<section class="page">
+    <div class="container">
+        <h2 class="section-title">Остатки: @Model.Store.Name</h2>
+
+        <div class="tabs">
+            @foreach (var store in Model.Stores)
+            {
+                <a asp-action="Stock" asp-route-storeId="@store.Id" class="@(store.Id == Model.Store.Id ? "tab tab-active" : "tab")">@store.Name</a>
+            }
+        </div>
+
+        <table class="orders-table">
+            <thead>
+                <tr><th>Товар</th><th>Остаток, шт.</th><th>Поступление</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr class="@(row.IsAvailable ? null : "row-muted")">
+                        <td>@(row.IsAvailable ? row.Name : row.Name + " (скрыт)")</td>
+                        <td>@row.Quantity</td>
+                        <td>
+                            <form asp-action="AddStock" method="post" class="inline-form stock-form">
+                                <input type="hidden" name="storeId" value="@Model.Store.Id" />
+                                <input type="hidden" name="productId" value="@row.ProductId" />
+                                <input type="number" name="quantity" value="10" min="1" max="500" class="qty-input" aria-label="Количество" />
+                                <button type="submit" class="btn btn-outline btn-small">Добавить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="muted-small text-center">Поступление создаёт новую партию по базовой цене товара.</p>
+    </div>
+</section>
